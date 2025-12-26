@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Assignment - Rad sa podacima na frontendu</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+        .question {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Quiz</h1>
+<form id="quizForm"></form>
+<button type="button" id="checkAnswers">Check Answers</button>
+
+<script>
+var quizData = {
+    "quiz": {
+        "q1": {
+            "question": "Which one is correct team name in NBA?",
+            "options": [
+                "New York Bulls",
+                "Los Angeles Kings",
+                "Golden State Warriros",
+                "Huston Rocket"
+            ],
+            "answer": "Huston Rocket"
+        },
+        "q2": {
+            "question": "'Namaste' is a traditional greeting in which Asian language?",
+            "options": [
+                "Hindi",
+                "Mandarin",
+                "Nepalese",
+                "Thai"
+            ],
+            "answer": "Hindi"
+        },
+        "q3": {
+            "question": "The Spree river flows through which major European capital city?",
+            "options": [
+                "Berlin",
+                "Paris",
+                "Rome",
+                "London"
+            ],
+            "answer": "Berlin"
+        },
+        "q4": {
+            "question": "Which famous artist had both a 'Rose Period' and a 'Blue Period'?",
+            "options": [
+                "Pablo Picasso",
+                "Vincent van Gogh",
+                "Salvador Dalí",
+                "Edgar Degas"
+            ],
+            "answer": "Pablo Picasso"
+        }
+    }
+};
+
+var quizForm = document.getElementById("quizForm");
+var checkBtn = document.getElementById("checkAnswers");
+var STORAGE_KEY = "quizAnswers";
+
+var savedAnswers = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+
+
+var questions = [];
+for (var key in quizData.quiz) {
+    if (quizData.quiz.hasOwnProperty(key)) {
+        questions.push(quizData.quiz[key]);
+    }
+}
+
+
+for (var i = 0; i < questions.length; i++) {
+    var q = questions[i];
+
+    var div = document.createElement("div");
+    div.className = "question";
+
+    var title = document.createElement("h3");
+    title.innerHTML = "Question " + (i + 1) + ": " + q.question;
+    div.appendChild(title);
+
+    for (var j = 0; j < q.options.length; j++) {
+        var option = q.options[j];
+
+        var label = document.createElement("label");
+        label.style.display = "block";
+
+        var radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "question_" + i;
+        radio.value = option;
+
+        if (savedAnswers[i] === option) {
+            radio.checked = true;
+        }
+
+        radio.onchange = (function (questionIndex, value) {
+            return function () {
+                savedAnswers[questionIndex] = value;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(savedAnswers));
+            };
+        })(i, option);
+
+        label.appendChild(radio);
+        label.appendChild(document.createTextNode(" " + option));
+        div.appendChild(label);
+    }
+
+    quizForm.appendChild(div);
+}
+
+
+checkBtn.onclick = function () {
+    for (var i = 0; i < questions.length; i++) {
+        var q = questions[i];
+        var inputs = document.getElementsByName("question_" + i);
+
+        for (var j = 0; j < inputs.length; j++) {
+            var input = inputs[j];
+            var label = input.parentNode;
+
+            
+            label.style.color = "black";
+
+            if (input.value === q.answer) {
+                label.style.color = "green"; 
+            }
+
+            if (input.checked && input.value !== q.answer) {
+                label.style.color = "red"; 
+            }
+        }
+    }
+};
+
+</script>
+</body>
+</html>
